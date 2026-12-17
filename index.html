@@ -25,9 +25,10 @@
 
       <p class="mode" id="mode"></p>
       <div class="park" id="park">
+        <canvas class="scene" id="scene" aria-hidden="true"></canvas>
         <div class="lawn" id="lawn"></div>
-        <svg class="lines" id="lines" viewBox="0 0 12 12" preserveAspectRatio="none" aria-hidden="true"></svg>
       </div>
+      <div class="key" id="key" aria-label="What the ground shows"></div>
 
       <div class="controls" id="controls">
         <button class="ghost" id="undo">Undo</button>
@@ -40,6 +41,7 @@
         <button class="chip" data-view="yesterday">Yesterday</button>
         <button class="chip" data-view="today">Today</button>
         <button class="chip" data-view="changed">What changed</button>
+        <button class="chip" id="league-lines" aria-pressed="false">League routes</button>
       </div>
       <section class="result" id="result" hidden></section>
 

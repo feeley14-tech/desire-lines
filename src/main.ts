@@ -13,6 +13,8 @@ import {
   yesterdaysPrice,
 } from './rules';
 import { closeDay, newWeek, nextDay, standings, weekVerdict, type WeekState } from './game/localGame';
+import { WEAR } from './park/ground';
+import { ParkView } from './park/renderer';
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const TIER_COLORS = ['#d39a5e', '#c9d1d6', '#f2c94c', '#9ee6df', '#b9d7ff'];
@@ -25,6 +27,7 @@ const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getEleme
 let state: WeekState = load() ?? newWeek(0);
 let view: View = 'changed';
 let weekOver = false;
+let showLeague = false;
 
 function load(): WeekState | null {
   try {
@@ -48,12 +51,11 @@ for (let i = 0; i < CELLS; i++) {
   cells.push(b);
 }
 
-const heatColor = (v: number) => {
-  const f = v / 9;
-  return `hsl(${105 - f * 75} ${40 + f * 10}% ${42 - f * 8}%)`;
-};
-const changeColor = (d: number) =>
-  d > 0 ? `hsl(12 ${45 + d * 4}% ${44 - d * 1.5}%)` : d < 0 ? `hsl(268 ${32 - d * 4}% ${44 + d * 1.5}%)` : '#3d5c40';
+const parkView = new ParkView($<HTMLCanvasElement>('scene'));
+
+$('key').innerHTML =
+  WEAR.map((w) => `<span><i style="background:${w.color}"></i><b>${w.range}</b> ${w.name}</span>`).join('') +
+  '<span><i class="bed-swatch"></i>Flowerbed +4</span>';
 
 function render(): void {
   const s = state;
@@ -80,7 +82,6 @@ function render(): void {
     const value = shown[i];
     const delta = out ? out.cost[i] - s.yesterday[i] : 0;
     b.className = 'cell';
-    b.style.background = v === 'changed' ? changeColor(delta) : heatColor(value);
     let label = '';
     if (isPond(park, i)) b.classList.add('pond');
     else if (i === park.start || i === park.gate) {
@@ -102,13 +103,14 @@ function render(): void {
     );
   }
 
-  const pt = (k: number) => `${colOf(k) + 0.5},${rowOf(k) + 0.5}`;
-  const line = (route: number[], color: string, width: number) =>
-    `<polyline points="${route.map(pt).join(' ')}" fill="none" stroke="${color}" stroke-width="${width}" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/>`;
-  let svg = '';
-  if (out) svg += line(out.bestRoute, '#0b2410', 9) + line(out.bestRoute, 'var(--best)', 5);
-  if (s.route.length > 1) svg += line(s.route, 'var(--sun)', 4);
-  $('lines').innerHTML = svg;
+  parkView.set({
+    park,
+    values: shown,
+    deltas: v === 'changed' && out ? out.cost.map((c, i) => c - s.yesterday[i]) : null,
+    route: s.route,
+    best: out ? out.bestRoute : null,
+    league: out && showLeague ? out.botRoutes : null,
+  });
 
   // Bar
   const steps = s.route.length - 1;
@@ -129,7 +131,9 @@ function render(): void {
   $('next').hidden = planning;
   $('next').textContent = weekOver ? 'Start next week' : s.day === WEEK_DAYS - 1 ? 'See final standings' : `Play ${DAYS[s.day + 1]}`;
   $('toggles').hidden = planning;
-  document.querySelectorAll<HTMLButtonElement>('#toggles .chip').forEach((c) => c.classList.toggle('on', c.dataset.view === view));
+  document.querySelectorAll<HTMLButtonElement>('#toggles .chip[data-view]').forEach((c) => c.classList.toggle('on', c.dataset.view === view));
+  $('league-lines').classList.toggle('on', showLeague);
+  $('league-lines').setAttribute('aria-pressed', String(showLeague));
 
   // Result card
   const result = $('result');
@@ -263,7 +267,8 @@ $('next').onclick = () => {
 $('toggles').addEventListener('click', (e) => {
   const chip = (e.target as HTMLElement).closest<HTMLButtonElement>('.chip');
   if (!chip) return;
-  view = chip.dataset.view as View;
+  if (chip.id === 'league-lines') showLeague = !showLeague;
+  else view = chip.dataset.view as View;
   render();
 });
 $('tiers').addEventListener('click', (e) => {
