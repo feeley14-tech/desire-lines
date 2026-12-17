@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#24502c" />
+    <title>Desire Lines</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <main id="app">
+      <header class="top">
+        <div>
+          <h1>Desire Lines</h1>
+          <p class="sub" id="sub"></p>
+        </div>
+        <button class="icon" id="help-open" aria-label="How to play">?</button>
+      </header>
+
+      <section class="bar" aria-live="polite">
+        <div><b id="bar-score">0</b><span id="bar-score-label">yesterday's price</span></div>
+        <div><b id="bar-steps">0</b><span id="bar-steps-label">steps</span></div>
+        <div><b id="bar-fountain">±20</b><span>fountain</span></div>
+      </section>
+
+      <p class="mode" id="mode"></p>
+      <div class="park" id="park">
+        <div class="lawn" id="lawn"></div>
+        <svg class="lines" id="lines" viewBox="0 0 12 12" preserveAspectRatio="none" aria-hidden="true"></svg>
+      </div>
+
+      <div class="controls" id="controls">
+        <button class="ghost" id="undo">Undo</button>
+        <button class="ghost" id="clear">Clear</button>
+        <button class="primary" id="lock" disabled>Lock in route</button>
+        <button class="primary" id="next" hidden>Next day</button>
+        <button class="link" id="skip">Skip today</button>
+      </div>
+      <div class="toggles" id="toggles" hidden>
+        <button class="chip" data-view="yesterday">Yesterday</button>
+        <button class="chip" data-view="today">Today</button>
+        <button class="chip" data-view="changed">What changed</button>
+      </div>
+      <section class="result" id="result" hidden></section>
+
+      <section class="league">
+        <h2 id="league-title">League</h2>
+        <div class="week" id="week"></div>
+        <table>
+          <thead><tr><th>#</th><th>Player</th><th class="n" id="col-today">Today</th><th class="n">Total</th></tr></thead>
+          <tbody id="table"></tbody>
+        </table>
+        <p class="note" id="league-note"></p>
+        <div class="tiers" id="tiers"></div>
+        <p class="note">Offline preview: your 11 rivals and the crowd are simulated. In the real game the day closes for everyone at midnight Eastern.</p>
+      </section>
+    </main>
+
+    <dialog id="help">
+      <h2>How to play</h2>
+      <ol>
+        <li><b>Read yesterday.</b> The numbers show how busy each square was yesterday.</li>
+        <li><b>Guess today.</b> Everyone sees the same board. Where will they all go?</li>
+        <li><b>Beat the crowd.</b> Draw a route from Start to Gate. Each square costs how busy it turns out to be <u>today</u>, plus 1 per step and 4 per flowerbed. Lowest total wins.</li>
+        <li>The fountain is worth −20 if nobody else goes, 0 if half go, +20 if everyone does.</li>
+        <li>After 7 days the top 3 move up a league and the bottom 3 move down.</li>
+      </ol>
+      <button class="primary" id="help-close">Got it</button>
+    </dialog>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
